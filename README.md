@@ -6,12 +6,6 @@ This is the official repository accompanying the EMNLP 2020 long paper [Reformul
 
 * Outputs from baseline models ([DLSM](https://arxiv.org/abs/2002.03912); [UNMT](https://arxiv.org/abs/1811.00552); [Transforming Delete, Retrieve, Generate](https://arxiv.org/abs/1908.09368)) have been added to the Google Drive link. Please see [`style_paraphrase/evaluation/README.md`](style_paraphrase/evaluation/README.md) for a script to run evaluation on baselines.
 
-* Thanks to [David Dale](https://github.com/avidale), our CoLA fluency classifier is now available in [HuggingFace](https://huggingface.co/cointegrated/roberta-large-cola-krishna2020). They found this classifier had higher correlation with human judgements compared to other CoLA models (details in [issue #36](https://github.com/martiansideofthemoon/style-transfer-paraphrase/issues/36)).
-
-* Thanks to [Filip Cornell](https://github.com/Filco306), STRAP models are now available on [HuggingFace](https://huggingface.co/filco306) and accepted to [NL-Augmenter](https://github.com/GEM-benchmark/NL-Augmenter/pull/227)!
-
-* We have open-sourced multilingual classifiers for formality evaluation. Please see [`README-multilingual.md`](README-multilingual.md) for more details.
-
 ## Demos
 
 The web demo for the system can be found [here](http://arkham.cs.umass.edu:8553). The code and setup for the webpage can be found in [`web-demo/README.md`](web-demo/README.md). We also have a command-line demo for the paraphrase model. For more details, check [`README_terminal_demo.md`](README_terminal_demo.md).
@@ -86,59 +80,3 @@ Classifiers are needed to evaluate style transfer performance. To train the clas
 ## Evaluation
 
 Please check [`style_paraphrase/evaluation/README.md`](style_paraphrase/evaluation/README.md) for more details.
-
-## Custom Datasets
-
-Create a folder in `datasets` which will contain `new_dataset` as `datasets/new_dataset`. Paste your plaintext train/dev/test splits into this folder as `train.txt`, `dev.txt`, `test.txt`. Use one instance per line (note that the model truncates sequences longer than 50 subwords). Add `train.label`, `dev.label`, `test.label` files (with same number of lines as `train.txt`, `dev.txt`, `test.txt`). These files will contain the style label of the corresponding instance. See [this folder](https://drive.google.com/drive/folders/1a7SS3n9Ds3PEcDH7o3rZnWr-AAkVKYZw?usp=sharing) for examples of label files.
-
-1. To convert a plaintext dataset into it's BPE form run the command,
-
-```
-python datasets/dataset2bpe.py --dataset datasets/new_dataset
-```
-
-Note that this process is reversible. To convert a BPE file back into its raw text form: `python datasets/bpe2text.py --input <input> --output <output>`.
-
-2. Next, for converting the BPE codes to `fairseq` binaries and building a label dictionary, first make sure you have downloaded RoBERTa and setup the `$ROBERTA_LARGE` global variable in your `.bashrc` (see "Setup" for more details). Then run,
-
-```
-datasets/bpe2binary.sh datasets/new_dataset
-```
-
-3. To train inverse paraphrasers you will need to paraphrase the dataset. First, download the pretrained model `paraphraser_gpt2_large` from [here](https://drive.google.com/drive/folders/12ImHH2kJKw1Vs3rDUSRytP3DZYcHdsZw?usp=sharing). After downloading the pretrained paraphrase model run the command,
-
-```
-python datasets/paraphrase_splits.py --dataset datasets/new_dataset
-```
-
-4. Add an entry to the `DATASET_CONFIG` dictionary in [`style_paraphrase/dataset_config.py`](style_paraphrase/dataset_config.py), customizing configuration if needed.
-
-```
-"datasets/new_dataset": BASE_CONFIG
-```
-
-5. Enter your dataset in the hyperparameters [file](https://github.com/martiansideofthemoon/style-transfer-paraphrase/blob/master/style_paraphrase/hyperparameters_config.py#L23) and run `python style_paraphrase/schedule.py`.
-
-### Custom Paraphrase data
-
-You can preprocess a TSV data of sentence pairs to a compatible format using,
-
-```
-python datasets/prepare_paraphrase_data.py \
-    --input_file input.tsv \
-    --output_folder datasets/custom_paraphrase_data \
-    --train_fraction 0.95
-```
-
-## Citation
-
-If you find this repository useful, please cite us:
-
-```
-@inproceedings{style20,
-author={Kalpesh Krishna and John Wieting and Mohit Iyyer},
-Booktitle = {Empirical Methods in Natural Language Processing},
-Year = "2020",
-Title={Reformulating Unsupervised Style Transfer as Paraphrase Generation},
-}
-```
